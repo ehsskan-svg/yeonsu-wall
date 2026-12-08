@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연수 담벼락</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/Galmuri11.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/Galmuri14.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/Galmuri9.css">
+<style>
+:root{
+  --bg:#ffe9c7; --bg2:#ffdca8; --panel:#fffdf7; --ink:#3a2a16; --muted:#8a7657; --line:#3a2a16;
+  --coral:#ef6f6c; --mint:#36c2a6; --sky:#4f9ddb; --gold:#ffc63f; --grape:#9b6ce0;
+  --shadow:#3a2a1633;
+  --pixel:'Galmuri11','DungGeunMo',monospace;
+  --pixelbig:'Galmuri14','Galmuri11',monospace;
+  --pixelsm:'Galmuri9','Galmuri11',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);
+  background-image:linear-gradient(0deg,#0000 0 70%,#ffffff22 70% 100%),
+    repeating-linear-gradient(0deg,#00000008 0 2px,#0000 2px 4px);
+  color:var(--ink);font-family:var(--pixel);line-height:1.6;
+  -webkit-font-smoothing:none;image-rendering:pixelated;
+  padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));
+}
+button{font-family:var(--pixel);cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 0 40px}
+
+/* pixel primitives */
+.pbox{background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--shadow)}
+.pbtn{border:3px solid var(--line);background:var(--gold);color:var(--ink);box-shadow:4px 4px 0 var(--line);
+  padding:12px 18px;font-size:15px;font-family:var(--pixel);transition:transform .05s,box-shadow .05s}
+.pbtn:hover{filter:brightness(1.04)}
+.pbtn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line)}
+.pbtn.sm{padding:8px 12px;font-size:12px;box-shadow:3px 3px 0 var(--line)}
+.pbtn.sm:active{transform:translate(3px,3px)}
+.pbtn.ghost{background:var(--panel)}
+.pbtn.coral{background:var(--coral);color:#fff}.pbtn.mint{background:var(--mint);color:#fff}
+.pbtn.sky{background:var(--sky);color:#fff}.pbtn.grape{background:var(--grape);color:#fff}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .face{width:44px;height:44px;border:3px solid var(--line);background:var(--coral);display:grid;place-items:center;color:#fff;font-size:22px;box-shadow:3px 3px 0 var(--line)}
+.logo h1{font-family:var(--pixelbig);font-size:20px;margin:0}
+.logo p{margin:0;font-family:var(--pixelsm);font-size:11px;color:var(--muted)}
+.spacer{flex:1}
+
+/* ===== WRITE ===== */
+#write .hero{text-align:center;padding:10px 0 4px}
+#write .hero .big{font-family:var(--pixelbig);font-size:clamp(22px,6vw,34px);line-height:1.3}
+#write .hero .big em{font-style:normal;color:var(--coral)}
+#write .hero .sub{font-size:14px;color:var(--muted);margin-top:8px}
+.card-write{max-width:620px;margin:16px auto 0;padding:22px}
+.lbl{font-family:var(--pixelsm);font-size:12px;color:var(--muted);margin:16px 0 8px;display:block}
+.cats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:520px){.cats{grid-template-columns:1fr}}
+.cat{border:3px solid var(--line);background:var(--panel);box-shadow:3px 3px 0 var(--line);padding:14px 8px;text-align:center;
+  font-size:13px;transition:transform .05s,box-shadow .05s}
+.cat .ic{font-size:22px;display:block;margin-bottom:6px}
+.cat:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+.cat.on{background:var(--c);color:#fff;transform:translate(3px,3px);box-shadow:0 0 0 var(--line)}
+textarea,input[type=text]{width:100%;font-family:var(--pixel);font-size:16px;color:var(--ink);background:#fffef9;
+  border:3px solid var(--line);padding:12px;box-shadow:inset 2px 2px 0 #0000000d}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus{outline:none;background:#fffde0}
+.sendrow{margin-top:20px;display:flex;gap:10px;align-items:center}
+.sendrow .pbtn{flex:1;font-size:17px;padding:15px}
+.counter{font-family:var(--pixelsm);font-size:11px;color:var(--muted);text-align:right;margin-top:4px}
+.anon{font-family:var(--pixelsm);font-size:11px;color:var(--muted);text-align:center;margin-top:14px}
+
+/* success */
+.done{text-align:center;padding:30px 10px}
+.done .star{font-size:60px;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.done .msg{font-family:var(--pixelbig);font-size:22px;margin:10px 0 4px}
+.done .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+
+/* ===== WALL ===== */
+.wallbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:flex;border:3px solid var(--line);box-shadow:3px 3px 0 var(--line)}
+.seg button{border:none;background:var(--panel);padding:9px 14px;font-size:13px;font-family:var(--pixel)}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button+button{border-left:3px solid var(--line)}
+.live{display:flex;align-items:center;gap:6px;font-family:var(--pixelsm);font-size:11px;color:var(--muted)}
+.dot{width:10px;height:10px;background:var(--mint);border:2px solid var(--line);animation:blink 1.4s steps(2) infinite}
+.count{font-family:var(--pixelsm);font-size:11px;color:var(--muted)}
+
+.grid{columns:3;column-gap:14px}
+@media(max-width:900px){.grid{columns:2}}
+@media(max-width:600px){.grid{columns:1}}
+.note{break-inside:avoid;margin-bottom:14px;border:3px solid var(--line);background:var(--panel);box-shadow:5px 5px 0 var(--shadow);
+  padding:0;overflow:hidden}
+.note .top{border-bottom:3px solid var(--line);padding:7px 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:#fff}
+.note .top .ic{font-size:16px}
+.note .body{padding:14px 14px 10px;font-size:18px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.note .foot{display:flex;align-items:center;gap:8px;padding:0 12px 12px}
+.note .who{font-family:var(--pixelsm);font-size:11px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note.pop{animation:popin .45s cubic-bezier(.2,1.4,.4,1)}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .big{font-family:var(--pixelbig);font-size:20px;color:var(--ink);margin-bottom:10px}
+
+/* modal */
+.ov{position:fixed;inset:0;background:#3a2a16cc;display:grid;place-items:center;padding:16px;z-index:50}
+.modal{max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.modal h3{font-family:var(--pixelbig);font-size:18px;margin:0 0 14px}
+.linkbox{display:flex;gap:8px;margin:8px 0}
+.linkbox input{font-size:12px}
+.mono{font-family:var(--pixelsm);font-size:11px;word-break:break-all;background:#fffde0;border:2px solid var(--line);padding:8px}
+
+/* fx */
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes popin{0%{transform:scale(.7) translateY(14px);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes blink{50%{opacity:.25}}
+.burst{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.burst i{position:absolute;font-size:22px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border:3px solid #000;
+  box-shadow:4px 4px 0 #0006;padding:10px 18px;font-size:13px;z-index:70}
+
+/* fullscreen wall tweaks */
+body.fs .note .body{font-size:22px}
+body.fs .wrap{max-width:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== WRITE ===================== -->
+  <section id="write">
+    <div class="bar">
+      <div class="logo"><div class="face">✎</div><div><h1>연수 담벼락</h1><p>익명 후기 · 질문 · 기억에 남는 자료</p></div></div>
+    </div>
+    <div class="hero">
+      <div class="big">오늘 연수, <em>한마디</em> 남겨요!</div>
+      <div class="sub">익명으로 써도 괜찮아요. 보내면 공용 화면에 뿅 하고 떠요 ✨</div>
+    </div>
+    <div class="pbox card-write" id="formCard">
+      <span class="lbl">무엇을 남길까요?</span>
+      <div class="cats" id="cats"></div>
+      <span class="lbl">내용</span>
+      <textarea id="text" maxlength="400" placeholder="예) 가질까 줄까 게임이 제일 기억에 남아요! / AI 저작권은 어떻게 설명하나요?"></textarea>
+      <div class="counter"><span id="cc">0</span>/400</div>
+      <span class="lbl">닉네임 (안 써도 돼요)</span>
+      <input type="text" id="name" maxlength="20" placeholder="익명">
+      <div class="sendrow"><button class="pbtn coral" id="send">보내기 ▶</button></div>
+      <div class="anon">※ 이름 없이 익명으로 저장돼요. 편하게 남겨 주세요.</div>
+    </div>
+    <div class="pbox card-write hidden" id="doneCard">
+      <div class="done">
+        <div class="star">⭐</div>
+        <div class="msg">보냈어요!</div>
+        <div class="sub">공용 화면에 곧 나타나요</div>
+        <button class="pbtn mint" id="again">하나 더 남기기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WALL ===================== -->
+  <section id="wall" class="hidden">
+    <div class="bar">
+      <div class="logo"><div class="face" style="background:var(--grape)">▦</div><div><h1>연수 담벼락</h1><p id="wallsub">선생님들이 남긴 이야기</p></div></div>
+      <div class="spacer"></div>
+      <div class="live"><span class="dot"></span><span id="livetxt">실시간</span></div>
+    </div>
+    <div class="wallbar">
+      <div class="seg" id="viewSeg">
+        <button data-v="open" class="on">담벼락 <span id="nOpen">0</span></button>
+        <button data-v="archive">보관함 <span id="nArch">0</span></button>
+      </div>
+      <div class="seg" id="typeSeg">
+        <button data-t="all" class="on">전체</button>
+        <button data-t="review">후기</button>
+        <button data-t="question">질문</button>
+        <button data-t="idea">자료·방법</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="pbtn sm ghost" id="csvBtn">엑셀(CSV)</button>
+      <button class="pbtn sm ghost" id="fsBtn">전체화면</button>
+      <button class="pbtn sm ghost" id="setBtn">⚙ 설정</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="empty">
+      <div class="big">아직 글이 없어요</div>
+      <div>선생님들께 작성 링크·QR을 공유해 주세요!<br>⚙ 설정에서 링크를 복사할 수 있어요.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============ 설정 ============ */
+const API_BAKED = "https://script.google.com/macros/s/AKfycbxA4UPVNMVOa5ciC_xE5LengH3DLsrt-JihQoeuMpyuX5s69ePUHk349qHUaazuUC6PIg/exec"; // 공유 저장 ON
+function apiUrl(){
+  const q=new URLSearchParams(location.search).get('api');
+  if(q){try{localStorage.setItem('qa_api',q);}catch(e){}}
+  try{return (localStorage.getItem('qa_api')||API_BAKED||'').trim();}catch(e){return API_BAKED;}
+}
+const isMock=()=>!apiUrl();
+
+const CATS={
+  review:{label:'후기',ic:'★',c:'var(--coral)'},
+  question:{label:'질문',ic:'?',c:'var(--sky)'},
+  idea:{label:'기억에 남는 자료·방법',ic:'◆',c:'var(--mint)'},
+};
+const $=s=>document.querySelector(s), el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============ 저장소 (실서버 or 임시) ============ */
+function mockAll(){try{return JSON.parse(localStorage.getItem('qa_mock')||'[]');}catch(e){return[];}}
+function mockSave(a){try{localStorage.setItem('qa_mock',JSON.stringify(a));}catch(e){}}
+async function apiGetAll(){
+  if(isMock())return mockAll();
+  try{const r=await fetch(apiUrl(),{cache:'no-store'});const j=await r.json();return (j.rows||[]).map(normalize);}catch(e){return null;}
+}
+function apiAdd(item){
+  if(isMock()){const a=mockAll();a.push(item);mockSave(a);return;}
+  fetch(apiUrl(),{method:'POST',body:JSON.stringify({action:'add',...item})}).catch(()=>{});
+}
+function normalize(r){return {id:String(r.id),time:r.time,type:r.type,text:r.text,name:r.name};}
+
+/* 보관 상태는 발표자 기기(브라우저)에 저장 + 서버에도 best-effort 반영 */
+function statusMap(){try{return JSON.parse(localStorage.getItem('qa_status')||'{}');}catch(e){return{};}}
+function setStatus(id,st){const m=statusMap();m[id]=st;try{localStorage.setItem('qa_status',JSON.stringify(m));}catch(e){}
+  if(!isMock())fetch(apiUrl(),{method:'POST',body:JSON.stringify({action:'status',id,status:st})}).catch(()=>{});}
+
+/* ============ 라우팅 ============ */
+function route(){return (location.hash.replace('#','')||'write');}
+function show(){
+  const isWall=route()==='wall';
+  $('#write').classList.toggle('hidden',isWall);
+  $('#wall').classList.toggle('hidden',!isWall);
+  if(isWall)startWall(); else stopWall();
+}
+window.addEventListener('hashchange',show);
+
+/* ============ WRITE ============ */
+let chosen='review';
+function renderCats(){
+  const box=$('#cats');box.innerHTML='';
+  Object.entries(CATS).forEach(([k,v])=>{
+    const b=el('button','cat'+(k===chosen?' on':''));b.style.setProperty('--c',v.c);
+    b.innerHTML=`<span class="ic">${v.ic}</span>${esc(v.label)}`;
+    b.onclick=()=>{chosen=k;renderCats();};box.appendChild(b);
+  });
+}
+$('#text').addEventListener('input',e=>{$('#cc').textContent=e.target.value.length;});
+$('#send').onclick=()=>{
+  const text=$('#text').value.trim();
+  if(!text){toast('내용을 적어 주세요!');$('#text').focus();return;}
+  const item={id:String(Date.now())+Math.floor(Math.random()*1000),time:new Date().toISOString(),type:chosen,text,name:$('#name').value.trim()};
+  apiAdd(item);
+  burst();
+  $('#formCard').classList.add('hidden');$('#doneCard').classList.remove('hidden');
+  $('#text').value='';$('#cc').textContent='0';
+};
+$('#again').onclick=()=>{$('#doneCard').classList.add('hidden');$('#formCard').classList.remove('hidden');chosen='review';renderCats();$('#text').focus();};
+function burst(){const b=el('div','burst');const ems=['⭐','✨','💛','★','❤'];
+  for(let i=0;i<16;i++){const s=el('i');s.textContent=ems[i%ems.length];
+    s.style.left=(45+Math.random()*10)+'vw';s.style.top=(55+Math.random()*10)+'vh';
+    s.style.setProperty('--dx',(Math.random()*240-120)+'px');s.style.setProperty('--dy',(-120-Math.random()*220)+'px');
+    s.style.setProperty('--r',(Math.random()*360)+'deg');b.appendChild(s);}
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1000);}
+
+/* ============ WALL ============ */
+let pollTimer=null, known=new Set(), view='open', filt='all', cache=[];
+function startWall(){
+  $('#wallsub').textContent = isMock()? '임시 미리보기 (아직 공유 저장 꺼짐)' : '선생님들이 남긴 이야기';
+  loadWall(true); if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(()=>loadWall(false), 4000);
+}
+function stopWall(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}}
+async function loadWall(first){
+  const rows=await apiGetAll();
+  if(rows===null){$('#livetxt').textContent='연결 끊김 — 재시도';return;}
+  $('#livetxt').textContent=isMock()?'미리보기':'실시간';
+  cache=rows;renderWall(first);
+}
+function renderWall(first){
+  const st=statusMap();
+  const all=cache.slice().sort((a,b)=>(a.time<b.time?1:-1));
+  const open=all.filter(x=>st[x.id]!=='archive');
+  const arch=all.filter(x=>st[x.id]==='archive');
+  $('#nOpen').textContent=open.length;$('#nArch').textContent=arch.length;
+  let list=(view==='open'?open:arch);
+  if(filt!=='all')list=list.filter(x=>x.type===filt);
+  const grid=$('#grid');grid.innerHTML='';
+  $('#empty').classList.toggle('hidden',list.length>0);
+  list.forEach(item=>{
+    const v=CATS[item.type]||CATS.review;
+    const n=el('div','note'+(!first&&!known.has(item.id)?' pop':''));
+    const top=el('div','top');top.style.background=v.c;top.innerHTML=`<span class="ic">${v.ic}</span><b>${esc(v.label)}</b>`;
+    const body=el('div','body');body.textContent=item.text;
+    const foot=el('div','foot');
+    const who=el('div','who');who.textContent=(item.name?('— '+item.name):'익명')+'  ·  '+fmtTime(item.time);
+    foot.appendChild(who);
+    const btn=el('button','pbtn sm '+(view==='open'?'mint':'ghost'));
+    btn.textContent=view==='open'?'답변완료 → 보관':'↩ 되돌리기';
+    btn.onclick=()=>{setStatus(item.id, view==='open'?'archive':'open');renderWall(true);};
+    foot.appendChild(btn);
+    n.appendChild(top);n.appendChild(body);n.appendChild(foot);grid.appendChild(n);
+  });
+  known=new Set(all.map(x=>x.id));
+}
+function fmtTime(t){const d=new Date(t);if(isNaN(d))return'';const p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes());}
+
+$('#viewSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;[...$('#viewSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderWall(true);};
+$('#typeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.t;[...$('#typeSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderWall(true);};
+
+/* CSV 내보내기 */
+$('#csvBtn').onclick=()=>{
+  const st=statusMap();
+  const rows=cache.slice().sort((a,b)=>(a.time<b.time?-1:1));
+  const head=['시간','분류','내용','닉네임','상태'];
+  const lines=[head.join(',')].concat(rows.map(r=>[r.time,(CATS[r.type]||{}).label||r.type,r.text,r.name||'익명',(st[r.id]==='archive'?'보관(답변완료)':'대기')]
+    .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download='연수담벼락_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href);},100);
+  toast('CSV를 저장했어요 (엑셀에서 열려요)');
+};
+
+/* 전체화면 */
+$('#fsBtn').onclick=()=>{const d=document;if(d.fullscreenElement){d.exitFullscreen&&d.exitFullscreen();document.body.classList.remove('fs');}
+  else{const r=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>document.body.classList.add('fs')).catch(()=>{});}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs');});
+
+/* 설정 */
+$('#setBtn').onclick=openSettings;
+function openSettings(){
+  const base=location.origin+location.pathname;
+  const ov=el('div','ov');ov.id='setOv';
+  ov.innerHTML=`<div class="pbox modal">
+    <h3>⚙ 설정 · 링크</h3>
+    <span class="lbl">공유 저장 주소 (Google Apps Script)</span>
+    <div class="linkbox"><input type="text" id="apiIn" placeholder="https://script.google.com/.../exec"><button class="pbtn sm" id="apiSave">저장</button></div>
+    <div style="font-family:var(--pixelsm);font-size:11px;color:var(--muted);margin-bottom:14px">비우면 '임시 미리보기'로 동작해요(이 기기에만 저장).</div>
+    <span class="lbl">① 선생님께 줄 작성 링크 / QR</span>
+    <div class="mono" id="writeLink"></div>
+    <div class="linkbox"><button class="pbtn sm" id="copyWrite">작성 링크 복사</button></div>
+    <span class="lbl">② 내가 열 공용 화면 링크</span>
+    <div class="mono" id="wallLink"></div>
+    <div class="linkbox"><button class="pbtn sm" id="copyWall">공용 화면 링크 복사</button><button class="pbtn sm ghost" id="closeSet">닫기</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  $('#apiIn').value=(localStorage.getItem('qa_api')||'');
+  $('#writeLink').textContent=base;
+  $('#wallLink').textContent=base+'#wall';
+  $('#apiSave').onclick=()=>{const v=$('#apiIn').value.trim();try{v?localStorage.setItem('qa_api',v):localStorage.removeItem('qa_api');}catch(e){}toast('저장했어요');loadWall(true);};
+  $('#copyWrite').onclick=()=>copy(base);
+  $('#copyWall').onclick=()=>copy(base+'#wall');
+  $('#closeSet').onclick=()=>ov.remove();
+  ov.onclick=e=>{if(e.target===ov)ov.remove();};
+}
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('복사했어요')).catch(()=>toast('길게 눌러 복사하세요'));}else toast('길게 눌러 복사하세요');}
+
+let toastT;function toast(m){let e=$('#toast');if(e)e.remove();e=el('div','toast');e.id='toast';e.textContent=m;document.body.appendChild(e);clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),2000);}
+
+/* ============ init ============ */
+renderCats();show();
+</script>
+</body>
+</html>
