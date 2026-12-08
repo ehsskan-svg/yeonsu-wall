@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연수 담벼락</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&display=swap">
+<style>
+:root{
+  --wood:#8a5524; --wood2:#a9682f; --woodlt:#c98f4e; --parch:#fbeccb; --parch2:#f6dca5;
+  --ink:#4a3113; --muted:#8c6b40; --cream:#fff6e4;
+  --review:#ff6f91; --question:#3aa0ff; --idea:#49c06a; --gold:#ffc024;
+  --sky1:#8fd6ff; --sky2:#c9efff; --grass:#7ec84a; --grassd:#5aa832;
+  --title:'Do Hyeon','Jua',system-ui,sans-serif;
+  --body:'Jua',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--body);color:var(--ink);line-height:1.6;
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 42%,#e8f8d6 72%,#cdef9e 100%);
+  background-attachment:fixed;
+  padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));
+  overflow-x:hidden;
+}
+/* 구름 */
+.cloud{position:fixed;background:#fff;border-radius:60px;opacity:.85;filter:drop-shadow(0 6px 0 #ffffff55);pointer-events:none;z-index:0}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:120px;height:38px;top:40px;left:6%}
+.c1::before{width:54px;height:54px;top:-24px;left:18px}.c1::after{width:40px;height:40px;top:-16px;left:62px}
+.c2{width:90px;height:30px;top:90px;right:9%}
+.c2::before{width:42px;height:42px;top:-20px;left:14px}.c2::after{width:32px;height:32px;top:-12px;left:48px}
+@media(max-width:640px){.cloud{display:none}}
+/* 잔디 바닥 */
+.ground{position:fixed;left:0;right:0;bottom:0;height:70px;background:var(--grass);border-top:6px solid var(--grassd);z-index:0;pointer-events:none}
+.ground::before{content:"";position:absolute;top:-6px;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,var(--grassd) 0 14px,#6abf3c 14px 28px)}
+
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:16px 0 96px}
+
+/* 나무 패널 (퀘스트창) */
+.panel{background:var(--parch);border:4px solid var(--wood);border-radius:16px;
+  box-shadow:0 6px 0 #00000022, inset 0 0 0 3px var(--woodlt);overflow:hidden}
+.panel .bar{background:linear-gradient(180deg,var(--wood2),var(--wood));color:var(--cream);
+  padding:10px 16px;font-family:var(--title);font-size:17px;display:flex;align-items:center;gap:8px;
+  box-shadow:inset 0 2px 0 #ffffff33, inset 0 -2px 0 #00000022}
+.panel .pad{padding:16px}
+
+/* 반짝 버튼 */
+.btn{font-family:var(--title);border:3px solid var(--wood);border-radius:12px;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#ffb33e,#ff8f1c);box-shadow:0 4px 0 #b65e12, inset 0 2px 0 #ffffff66;
+  padding:12px 20px;font-size:17px;transition:transform .06s,box-shadow .06s}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 #b65e12, inset 0 2px 0 #ffffff66}
+.btn.green{background:linear-gradient(180deg,#78d85f,#49c06a);box-shadow:0 4px 0 #2e9149, inset 0 2px 0 #ffffff66}
+.btn.blue{background:linear-gradient(180deg,#5fb8ff,#3aa0ff);box-shadow:0 4px 0 #2574c4, inset 0 2px 0 #ffffff66}
+.btn.sm{padding:7px 12px;font-size:13px;border-width:2px;box-shadow:0 3px 0 #b65e12, inset 0 2px 0 #ffffff66}
+.btn.sm:active{transform:translateY(3px);box-shadow:0 0 0 #b65e12}
+.btn.ghost{background:linear-gradient(180deg,#fff7e6,#f3e2bd);color:var(--wood);box-shadow:0 3px 0 #c9a76a,inset 0 2px 0 #fff}
+.hidden{display:none!important}
+
+/* 헤더 간판 */
+.sign{text-align:center;margin:6px 0 16px;position:relative}
+.sign .board{display:inline-block;background:linear-gradient(180deg,#c98f4e,#a9682f);border:4px solid var(--wood);
+  border-radius:16px;padding:12px 30px;color:#fff6e4;box-shadow:0 6px 0 #00000022,inset 0 3px 0 #ffffff44;position:relative}
+.sign .board::before,.sign .board::after{content:"";position:absolute;top:-16px;width:8px;height:18px;background:var(--wood);border-radius:3px}
+.sign .board::before{left:26px}.sign .board::after{right:26px}
+.sign h1{font-family:var(--title);font-size:clamp(24px,5vw,36px);margin:0;letter-spacing:1px;text-shadow:2px 2px 0 #00000033}
+.sign p{margin:8px 0 0;font-size:14px;color:#5a3a16;font-family:var(--body)}
+.sign p b{color:#b5421f}
+
+/* 작성창 */
+.compose{max-width:680px;margin:0 auto 20px}
+.cats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+@media(max-width:520px){.cats{grid-template-columns:1fr}}
+.cat{font-family:var(--body);border:3px solid var(--wood);border-radius:12px;background:#fff8ea;color:var(--ink);
+  padding:12px 6px;text-align:center;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #c9a76a;transition:transform .06s}
+.cat .ic{font-size:22px;display:block;margin-bottom:2px}
+.cat.on{color:#fff;transform:translateY(2px);box-shadow:0 1px 0 #0003;border-color:#00000022}
+.cat.on.review{background:var(--review)}.cat.on.question{background:var(--question)}.cat.on.idea{background:var(--idea)}
+textarea,input[type=text]{width:100%;font-family:var(--body);font-size:16px;color:var(--ink);
+  background:#fffdf5;border:3px solid var(--woodlt);border-radius:10px;padding:12px;box-shadow:inset 0 2px 4px #0000000f}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--wood);background:#fffbe9}
+.lbl{font-size:13px;color:var(--muted);margin:10px 0 6px;display:block}
+.row2{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
+.row2 .namewrap{flex:1}
+.row2 .btn{white-space:nowrap}
+.counter{font-size:11px;color:var(--muted);text-align:right;margin-top:3px}
+.anon{font-size:11px;color:var(--muted);text-align:center;margin-top:10px}
+
+/* 보드 헤더 */
+.boardhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px auto 12px;max-width:1180px}
+.boardhead .ttl{font-family:var(--title);font-size:18px;color:#3a5a16;text-shadow:1px 1px 0 #fff;display:flex;align-items:center;gap:8px}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;color:#4a6b2a}
+.dot{width:10px;height:10px;border-radius:50%;background:#49c06a;border:2px solid #2e9149;animation:blink 1.4s steps(2) infinite}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-family:var(--body);border:2px solid var(--wood);border-radius:20px;background:#fff8ea;color:var(--ink);
+  padding:6px 13px;font-size:13px;cursor:pointer;box-shadow:0 2px 0 #c9a76a}
+.tab.on{background:var(--wood);color:#fff}
+.spacer{flex:1}
+
+/* 말풍선 보드 */
+.board{columns:3;column-gap:16px;max-width:1180px;margin:0 auto}
+@media(max-width:900px){.board{columns:2}}
+@media(max-width:600px){.board{columns:1}}
+.bubble{break-inside:avoid;margin-bottom:16px;background:#fffdf7;border:3px solid var(--wood);border-radius:16px;
+  box-shadow:0 5px 0 #00000018;position:relative}
+.bubble .tag{display:inline-flex;align-items:center;gap:6px;margin:12px 0 0 12px;padding:4px 12px;border-radius:20px;
+  color:#fff;font-size:13px;font-family:var(--title);box-shadow:0 2px 0 #0002}
+.bubble.review .tag{background:var(--review)}.bubble.question .tag{background:var(--question)}.bubble.idea .tag{background:var(--idea)}
+.bubble .txt{padding:10px 14px 4px;font-size:18px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#3a2a14}
+.bubble .foot{display:flex;align-items:center;gap:8px;padding:2px 12px 12px}
+.bubble .who{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bubble.pop{animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
+.bubble.mine{outline:3px dashed var(--gold);outline-offset:3px}
+
+.empty{text-align:center;padding:50px 20px;color:#4a6b2a}
+.empty .big{font-family:var(--title);font-size:22px;margin-bottom:8px}
+.empty .mush{font-size:48px}
+
+/* 하단 진행자 토글 */
+.hostbar{position:fixed;right:14px;bottom:84px;z-index:3}
+.hostlink{font-family:var(--body);font-size:12px;color:#3a5a16;background:#ffffffcc;border:2px solid var(--grassd);
+  border-radius:20px;padding:6px 12px;cursor:pointer;box-shadow:0 2px 0 #0002}
+
+/* 모달 */
+.ov{position:fixed;inset:0;background:#2a1a08cc;display:grid;place-items:center;padding:16px;z-index:50}
+.modal{max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:#fffdf5;border:2px solid var(--woodlt);border-radius:8px;padding:8px}
+.linkrow{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+
+/* fx */
+@keyframes popin{0%{transform:scale(.6) translateY(16px);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes blink{50%{opacity:.3}}
+.burst{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.burst i{position:absolute;font-size:24px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--wood);color:#fff6e4;border:3px solid #5a3a16;
+  border-radius:12px;box-shadow:0 4px 0 #0005;padding:10px 20px;font-size:14px;font-family:var(--title);z-index:70}
+
+body.fs .compose{display:none}
+body.fs .bubble .txt{font-size:22px}
+</style>
+</head>
+<body>
+<div class="cloud c1"></div><div class="cloud c2"></div>
+<div class="ground"></div>
+
+<div class="wrap">
+  <div class="sign"><div class="board"><h1>🍄 연수 담벼락</h1><p>쓰면 <b>바로 모두의 화면</b>에 떠요 · 익명 OK</p></div></div>
+
+  <!-- 작성창 -->
+  <div class="panel compose" id="compose">
+    <div class="bar">✎ 한마디 남기기</div>
+    <div class="pad">
+      <div class="cats" id="cats"></div>
+      <textarea id="text" maxlength="400" placeholder="예) 가질까 줄까 게임이 제일 기억에 남아요! / AI 저작권은 아이들한테 어떻게 설명하죠?"></textarea>
+      <div class="counter"><span id="cc">0</span>/400</div>
+      <div class="row2">
+        <div class="namewrap"><span class="lbl">닉네임 (안 써도 돼요)</span><input type="text" id="name" maxlength="20" placeholder="익명"></div>
+        <button class="btn" id="send">남기기 ▶</button>
+      </div>
+      <div class="anon">※ 이름 없이 익명으로 올라가요. 올리면 아래 담벼락에 바로 떠요!</div>
+    </div>
+  </div>
+
+  <!-- 보드 -->
+  <div class="boardhead">
+    <div class="ttl">📜 지금 올라온 이야기 <span id="cnt" style="font-size:14px;color:#b5421f">0</span></div>
+    <div class="live"><span class="dot"></span><span id="livetxt">실시간</span></div>
+    <div class="spacer"></div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="all">전체</button>
+      <button class="tab" data-t="review">후기</button>
+      <button class="tab" data-t="question">질문</button>
+      <button class="tab" data-t="idea">자료·방법</button>
+      <button class="tab hidden" data-t="__arch" id="archTab">📦 보관함</button>
+    </div>
+    <div class="tabs hostonly hidden">
+      <button class="btn sm ghost" id="csvBtn">엑셀(CSV)</button>
+      <button class="btn sm ghost" id="fsBtn">전체화면</button>
+      <button class="btn sm ghost" id="setBtn">⚙</button>
+    </div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="empty hidden" id="empty"><div class="mush">🍄</div><div class="big">아직 글이 없어요</div><div>맨 위에서 한마디 남겨보세요! 바로 여기에 떠요.</div></div>
+</div>
+
+<div class="hostbar"><span class="hostlink" id="hostToggle">🔑 진행자 모드</span></div>
+
+<script>
+/* ===== 설정 ===== */
+const API_BAKED = "https://script.google.com/macros/s/AKfycbxA4UPVNMVOa5ciC_xE5LengH3DLsrt-JihQoeuMpyuX5s69ePUHk349qHUaazuUC6PIg/exec";
+const params=new URLSearchParams(location.search);
+const DEMO=params.get('demo')==='1';
+function apiUrl(){const q=params.get('api');if(q){try{localStorage.setItem('qa_api',q);}catch(e){}}
+  try{return (localStorage.getItem('qa_api')||API_BAKED||'').trim();}catch(e){return API_BAKED;}}
+const isMock=()=>DEMO||!apiUrl();
+
+/* 진행자 모드: #wall 이거나 저장된 설정 */
+function isHost(){try{return location.hash.indexOf('wall')>=0 || localStorage.getItem('qa_host')==='1';}catch(e){return location.hash.indexOf('wall')>=0;}}
+
+const CATS={review:{label:'후기',ic:'💬',c:'var(--review)'},question:{label:'질문',ic:'❓',c:'var(--question)'},idea:{label:'기억에 남는 자료·방법',ic:'🍄',c:'var(--idea)'}};
+const $=s=>document.querySelector(s), el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e;};
+
+/* ===== 저장소 ===== */
+function mockAll(){try{return JSON.parse(localStorage.getItem('qa_mock')||'[]');}catch(e){return[];}}
+function mockSave(a){try{localStorage.setItem('qa_mock',JSON.stringify(a));}catch(e){}}
+async function fetchAll(){
+  if(isMock())return mockAll();
+  try{const r=await fetch(apiUrl(),{cache:'no-store'});const j=await r.json();return (j.rows||[]).map(r=>({id:String(r.id),time:r.time,type:r.type,text:r.text,name:r.name}));}
+  catch(e){return null;}
+}
+function apiAdd(item){
+  if(isMock()){const a=mockAll();a.push(item);mockSave(a);return;}
+  fetch(apiUrl(),{method:'POST',body:JSON.stringify({action:'add',...item})}).catch(()=>{});
+}
+function statusMap(){try{return JSON.parse(localStorage.getItem('qa_status')||'{}');}catch(e){return{};}}
+function setStatus(id,st){const m=statusMap();m[id]=st;try{localStorage.setItem('qa_status',JSON.stringify(m));}catch(e){}
+  if(!isMock())fetch(apiUrl(),{method:'POST',body:JSON.stringify({action:'status',id,status:st})}).catch(()=>{});}
+
+/* ===== 작성 ===== */
+let chosen='review', mineIds=new Set();
+function renderCats(){const box=$('#cats');box.innerHTML='';
+  Object.entries(CATS).forEach(([k,v])=>{const b=el('button','cat '+k+(k===chosen?' on':''));
+    b.innerHTML=`<span class="ic">${v.ic}</span>${v.label}`;b.onclick=()=>{chosen=k;renderCats();};box.appendChild(b);});}
+$('#text').addEventListener('input',e=>{$('#cc').textContent=e.target.value.length;});
+$('#send').onclick=()=>{
+  const text=$('#text').value.trim();
+  if(!text){toast('내용을 적어 주세요!');$('#text').focus();return;}
+  const item={id:String(Date.now())+Math.floor(Math.random()*1000),time:new Date().toISOString(),type:chosen,text,name:$('#name').value.trim()};
+  apiAdd(item);mineIds.add(item.id);
+  cache[item.id]=item; // 즉시 보이게
+  $('#text').value='';$('#cc').textContent='0';
+  burst();renderBoard(item.id);toast('올렸어요! ⭐');
+};
+function burst(){const b=el('div','burst');const ems=['⭐','✨','🍄','💛','🌟'];
+  for(let i=0;i<16;i++){const s=el('i');s.textContent=ems[i%ems.length];
+    s.style.left=(45+Math.random()*10)+'vw';s.style.top=(60+Math.random()*8)+'vh';
+    s.style.setProperty('--dx',(Math.random()*240-120)+'px');s.style.setProperty('--dy',(-140-Math.random()*220)+'px');
+    s.style.setProperty('--r',(Math.random()*360)+'deg');b.appendChild(s);}
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1100);}
+
+/* ===== 보드 ===== */
+let cache={}, filt='all', known=new Set(), pollTimer=null;
+function host(){return isHost();}
+async function poll(first){
+  const rows=await fetchAll();
+  if(rows===null){$('#livetxt').textContent='연결 재시도중…';return;}
+  $('#livetxt').textContent=isMock()?(DEMO?'미리보기':'이 기기에만'):'실시간';
+  const m={};rows.forEach(r=>m[r.id]=r);
+  // 낙관적으로 추가한 내 글이 서버에 아직 없으면 유지
+  Object.keys(cache).forEach(id=>{if(mineIds.has(id)&&!m[id])m[id]=cache[id];});
+  cache=m;renderBoard(null,first);
+}
+function renderBoard(newId,first){
+  const st=statusMap();
+  let items=Object.values(cache).sort((a,b)=>(a.time<b.time?1:-1));
+  const open=items.filter(x=>st[x.id]!=='archive');
+  const showArch=host()&&filt==='__arch';
+  let list=showArch?items.filter(x=>st[x.id]==='archive'):open;
+  if(filt!=='all'&&filt!=='__arch')list=list.filter(x=>x.type===filt);
+  $('#cnt').textContent=open.length;
+  const board=$('#board');board.innerHTML='';
+  $('#empty').classList.toggle('hidden',list.length>0);
+  list.forEach(item=>{
+    const v=CATS[item.type]||CATS.review;
+    const b=el('div','bubble '+item.type+((newId&&item.id===newId)||(!first&&!known.has(item.id))?' pop':'')+(mineIds.has(item.id)?' mine':''));
+    const tag=el('div','tag');tag.textContent=v.ic+' '+v.label;
+    const txt=el('div','txt');txt.textContent=item.text;
+    const foot=el('div','foot');
+    const who=el('div','who');who.textContent=(item.name?('— '+item.name):'익명')+'  ·  '+fmtTime(item.time);
+    foot.appendChild(who);
+    if(host()){const btn=el('button','btn sm '+(showArch?'ghost':'green'));btn.textContent=showArch?'↩ 되돌리기':'✓ 답변완료';
+      btn.onclick=()=>{setStatus(item.id,showArch?'open':'archive');renderBoard();};foot.appendChild(btn);}
+    b.appendChild(tag);b.appendChild(txt);b.appendChild(foot);board.appendChild(b);
+  });
+  known=new Set(items.map(x=>x.id));
+}
+function fmtTime(t){const d=new Date(t);if(isNaN(d))return'';const p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes());}
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;filt=b.dataset.t;[...$('#tabs').children].forEach(x=>x.classList.toggle('on',x===b));renderBoard();};
+
+/* ===== 진행자 모드 ===== */
+function applyHost(){
+  const h=host();
+  document.querySelectorAll('.hostonly').forEach(e=>e.classList.toggle('hidden',!h));
+  $('#archTab').classList.toggle('hidden',!h);
+  $('#hostToggle').textContent=h?'🔑 진행자 모드 끄기':'🔑 진행자 모드';
+}
+$('#hostToggle').onclick=()=>{const now=host();try{localStorage.setItem('qa_host',now?'0':'1');}catch(e){}
+  if(location.hash.indexOf('wall')>=0)history.replaceState(null,'',''+location.pathname+location.search);
+  if(filt==='__arch')filt='all';applyHost();renderBoard();toast(now?'진행자 모드 꺼짐':'진행자 모드 켜짐 ✓');};
+
+/* ===== CSV / 전체화면 / 설정 ===== */
+$('#csvBtn').onclick=()=>{const st=statusMap();const rows=Object.values(cache).sort((a,b)=>(a.time<b.time?-1:1));
+  const head=['시간','분류','내용','닉네임','상태'];
+  const lines=[head.join(',')].concat(rows.map(r=>[r.time,(CATS[r.type]||{}).label||r.type,r.text,r.name||'익명',(st[r.id]==='archive'?'답변완료(보관)':'대기')].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download='연수담벼락_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href);},100);toast('CSV 저장 완료 (엑셀에서 열려요)');};
+$('#fsBtn').onclick=()=>{const d=document;if(d.fullscreenElement){d.exitFullscreen&&d.exitFullscreen();document.body.classList.remove('fs');}
+  else{const r=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>document.body.classList.add('fs')).catch(()=>{});}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs');});
+$('#setBtn').onclick=()=>{const base=location.origin+location.pathname;const ov=el('div','ov');
+  ov.innerHTML=`<div class="panel modal"><div class="bar">⚙ 링크 · 설정</div><div class="pad">
+    <span class="lbl">① 선생님께 줄 작성 링크 (이거 하나만 공유)</span><div class="mono">${base}</div>
+    <div class="linkrow"><button class="btn sm" id="cp1">작성 링크 복사</button></div>
+    <span class="lbl">모두 같은 이 링크를 쓰고, 올린 글은 모두의 화면에 같이 떠요. '진행자 모드'는 현지 님 화면에서만 켜세요.</span>
+    <div class="linkrow"><button class="btn sm ghost" id="cl">닫기</button></div></div></div>`;
+  document.body.appendChild(ov);$('#cp1').onclick=()=>copy(base);$('#cl').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove();};};
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('복사했어요')).catch(()=>toast('길게 눌러 복사'));else toast('길게 눌러 복사');}
+let toastT;function toast(m){let e=$('#toast');if(e)e.remove();e=el('div','toast');e.id='toast';e.textContent=m;document.body.appendChild(e);clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),1900);}
+
+/* ===== init ===== */
+if(DEMO&&!mockAll().length){mockSave([
+  {id:'d1',time:new Date(Date.now()-600000).toISOString(),type:'review',text:'가질까 줄까 게임 최고였어요! 반전 모드 꿀잼 🍄',name:'4학년 김샘'},
+  {id:'d2',time:new Date(Date.now()-400000).toISOString(),type:'question',text:'AI가 그린 그림도 저작권이 있나요? 아이들한테 어떻게 설명하죠?',name:''},
+  {id:'d3',time:new Date(Date.now()-200000).toISOString(),type:'idea',text:'패들렛에 팬아트 올려 "이건 저작물일까?" 판단하기 — 저학년도 엄청 몰입해요',name:'보조샘'},
+  {id:'d4',time:new Date(Date.now()-60000).toISOString(),type:'review',text:'출처 표시를 "빌린 거 돌려주기"로 비유한 거 바로 써먹을게요!',name:''}
+]);}
+renderCats();applyHost();poll(true);pollTimer=setInterval(()=>poll(false),4000);
+window.addEventListener('hashchange',()=>{applyHost();renderBoard();});
+</script>
+</body>
+</html>
